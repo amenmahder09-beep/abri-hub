@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#240411">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Abri Digital &amp; Projects Hub</title>
+    <link rel="manifest" href="./manifest.json">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%23240411'/%3E%3Ccircle cx='256' cy='256' r='200' fill='%235B0E2D' stroke='%23D4AF37' stroke-width='18'/%3E%3Ctext x='256' y='325' font-family='Georgia,serif' font-size='230' font-weight='bold' fill='%23D4AF37' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%23240411'/%3E%3Ccircle cx='256' cy='256' r='200' fill='%235B0E2D' stroke='%23D4AF37' stroke-width='18'/%3E%3Ctext x='256' y='325' font-family='Georgia,serif' font-size='230' font-weight='bold' fill='%23D4AF37' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        :root {
+            --burgundy-dark: #1A050D;
+            --burgundy-main: #5B0E2D;
+            --burgundy-deep: #240411;
+            --gold: #D4AF37;
+            --gold-light: #F3E5AB;
+            --gold-dark: #AA7C11;
+            --glass: rgba(255, 255, 255, 0.08);
+            --border-gold: rgba(212, 175, 55, 0.3);
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        html, body {
+            font-family: "Noto Sans Ethiopic", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: radial-gradient(circle at top, var(--burgundy-main) 0%, var(--burgundy-deep) 100%);
+            min-height: 100dvh;
+            margin: 0;
+            padding: 0;
+            color: #ffffff;
+        }
+
+        .app-shell {
+            width: 100%;
+            max-width: 450px;
+            margin: 0 auto;
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            background: rgba(26, 5, 13, 0.96);
+            border-left: 1px solid var(--border-gold);
+            border-right: 1px solid var(--border-gold);
+        }
+
+        .top-gold-strip {
+            height: 5px;
+            width: 100%;
+            background: linear-gradient(90deg, var(--gold-dark), var(--gold), var(--gold-light));
+        }
+
+        .app-header {
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            border-bottom: 1px solid var(--border-gold);
+            background: rgba(36, 4, 17, 0.94);
+            position: sticky;
+            top: 0;
+            z-index: 20;
+        }
+
+        .brand-group { display: flex; align-items: center; gap: 9px; min-width: 0; }
+        .avatar-badge {
+            width: 34px; height: 34px; border-radius: 50%;
+            background: var(--burgundy-main); border: 1.5px solid var(--gold);
+            display: flex; align-items: center; justify-content: center;
+            font-family: Georgia, serif; font-weight: 700; font-size: 16px; color: var(--gold);
+            flex-shrink: 0;
+        }
+        .header-title { font-size: 13px; font-weight: 700; color: var(--gold); margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .header-sub { font-size: 9.5px; color: var(--gold-light); margin: 1px 0 0; opacity: 0.9; }
+
+        .header-controls { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+        .lang-toggle-btn {
+            background: rgba(212, 175, 55, 0.16);
+            border: 1px solid var(--gold);
+            color: var(--gold-light);
+            font-size: 10px;
+            font-weight: 800;
+            padding: 5px 8px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .net-badge {
+            font-size: 9.5px; font-weight: 700; padding: 4px 7px; border-radius: 99px;
+            display: flex; align-items: center; gap: 4px;
+        }
+        .net-online { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.4); }
+        .net-offline { background: rgba(245, 158, 11, 0.18); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.4); }
+        .dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+
+        .view-container {
+            flex: 1;
+            padding: 12px 14px 86px;
+            overflow-y: auto;
+        }
+        .view-section { display: none; }
+        .view-section.active { display: block; animation: fadeIn 0.2s ease; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+        .panel {
+            background: var(--glass);
+            border: 1px solid var(--border-gold);
+            border-radius: 16px;
+            padding: 13px;
+            margin-bottom: 11px;
+        }
+
+        .section-heading {
+            font-size: 12.5px; font-weight: 700; color: var(--gold);
+            margin: 0 0 9px; display: flex; align-items: center; justify-content: space-between;
+        }
+
+        .owner-info { text-align: center; padding-bottom: 9px; border-bottom: 1px solid rgba(212, 175, 55, 0.2); }
+        .owner-info h2 { font-size: 14.5px; margin: 0; font-weight: 700; }
+        .owner-info span { font-size: 11.5px; font-weight: 400; color: #d1d5db; }
+        .owner-info p { font-size: 10.5px; color: var(--gold); margin: 3px 0 0; }
+
+        .qr-tabs { display: flex; gap: 7px; margin: 9px 0; }
+        .btn-pill {
+            flex: 1; padding: 7px; border-radius: 10px; border: none;
+            font-size: 11px; font-weight: 700; cursor: pointer;
+        }
+        .btn-gold { background: var(--gold); color: var(--burgundy-deep); }
+        .btn-ghost { background: rgba(255,255,255,0.09); color: var(--gold-light); }
+
+        .qr-wrapper {
+            background: rgba(0, 0, 0, 0.25);
+            border: 1px solid var(--border-gold);
+            border-radius: 13px;
+            padding: 10px;
+            text-align: center;
+        }
+        .qr-white-box { background: #fff; padding: 7px; border-radius: 9px; display: inline-block; }
+        #qrcode img, #qrcode canvas { display: block; margin: 0 auto; }
+        .qr-note { font-size: 10.5px; color: var(--gold-light); margin: 7px 0 0; }
+
+        .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 9px; }
+        .action-tile {
+            background: rgba(255, 255, 255, 0.09);
+            border: 1px solid var(--border-gold);
+            border-radius: 10px;
+            padding: 7px 9px;
+            color: #fff;
+            text-decoration: none;
+            font-size: 10.5px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            overflow: hidden;
+            white-space: nowrap;
+        }
+        .action-tile svg { width: 13px; height: 13px; fill: var(--gold); flex-shrink: 0; }
+        .full-tile { margin-top: 6px; justify-content: center; }
+
+        .primary-cta {
+            margin-top: 8px; width: 100%; border: none; border-radius: 11px;
+            padding: 9px 11px; font-size: 11.5px; font-weight: 800; color: var(--burgundy-deep);
+            background: linear-gradient(90deg, var(--gold), var(--gold-light));
+            cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;
+        }
+        .secondary-btn {
+            background: rgba(255,255,255,0.08); border: 1px solid var(--border-gold);
+            color: var(--gold-light); border-radius: 9px; padding: 5px 8px;
+            font-size: 10px; font-weight: 700; cursor: pointer;
+        }
+
+        .filter-bar { display: flex; gap: 5px; overflow-x: auto; padding-bottom: 5px; margin-bottom: 8px; }
+        .filter-chip {
+            padding: 4px 9px; border-radius: 99px; border: 1px solid var(--border-gold);
+            background: rgba(255,255,255,0.06); color: var(--gold-light);
+            font-size: 10px; font-weight: 700; cursor: pointer; white-space: nowrap;
+        }
+        .filter-chip.active { background: var(--gold); color: var(--burgundy-deep); }
+
+        .sub-tabs { display: flex; gap: 6px; margin-bottom: 9px; }
+        .sub-tab-btn {
+            flex: 1; padding: 7px; border-radius: 10px; border: 1px solid var(--border-gold);
+            background: rgba(255,255,255,0.06); color: var(--gold-light);
+            font-size: 11px; font-weight: 700; cursor: pointer;
+        }
+        .sub-tab-btn.active { background: var(--gold); color: var(--burgundy-deep); }
+
+        .form-stack { display: flex; flex-direction: column; gap: 7px; }
+        .form-row { display: flex; gap: 6px; }
+        .input-field, .select-field, .textarea-field {
+            width: 100%; padding: 8px 10px; border-radius: 9px;
+            border: 1px solid var(--border-gold); background: rgba(0, 0, 0, 0.35);
+            color: #fff; font-size: 11.5px; font-family: inherit;
+        }
+        .textarea-field { resize: vertical; min-height: 54px; }
+        .input-field::placeholder, .textarea-field::placeholder { color: #9ca3af; }
+
+        .entry-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(212, 175, 55, 0.22);
+            border-radius: 12px;
+            padding: 10px 11px;
+            margin-bottom: 8px;
+        }
+        .entry-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+        .entry-tag { font-size: 9.5px; font-weight: 700; color: var(--gold); }
+        .entry-badge {
+            font-size: 9px; font-weight: 700; padding: 2px 7px; border-radius: 99px;
+            background: rgba(212, 175, 55, 0.16); color: var(--gold-light);
+        }
+        .entry-date { font-size: 9.5px; color: #9ca3af; margin-top: 2px; }
+        .entry-title { font-size: 12px; font-weight: 700; margin: 4px 0 2px; word-break: break-word; }
+        .entry-meta { font-size: 10.5px; color: #d1d5db; line-height: 1.45; }
+        .entry-actions { display: flex; justify-content: flex-end; gap: 6px; margin-top: 7px; }
+
+        .calc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 8px; }
+        .calc-label { font-size: 10px; color: var(--gold-light); display: block; margin-bottom: 3px; }
+        .conv-box {
+            background: rgba(0, 0, 0, 0.28);
+            border: 1px solid var(--border-gold);
+            border-radius: 11px;
+            padding: 9px 10px;
+            font-size: 11px;
+            line-height: 1.55;
+        }
+        .calc-result {
+            background: rgba(212, 175, 55, 0.14);
+            border: 1px solid var(--gold);
+            border-radius: 11px;
+            padding: 11px;
+            text-align: center;
+            margin-top: 8px;
+        }
+        .calc-result .big-num { font-size: 17px; font-weight: 800; color: var(--gold); margin: 2px 0; }
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 450px;
+            background: #16030A;
+            border-top: 1px solid var(--border-gold);
+            display: flex;
+            padding: 5px 6px;
+            z-index: 30;
+        }
+        .nav-item {
+            flex: 1; background: transparent; border: none; color: #9ca3af;
+            display: flex; flex-direction: column; align-items: center; gap: 2px;
+            padding: 5px 3px; font-size: 9.5px; font-weight: 700; cursor: pointer;
+            border-radius: 9px;
+        }
+        .nav-item svg { width: 17px; height: 17px; fill: currentColor; }
+        .nav-item.active { color: var(--gold); background: rgba(212, 175, 55, 0.12); }
+    </style>
+</head>
+<body>
+
+<div class="app-shell">
+    <div class="top-gold-strip"></div>
+
+    <header class="app-header">
+        <div class="brand-group">
+            <div class="avatar-badge">A</div>
+            <div>
+                <h1 class="header-title" data-i18n="appTitle">Abri Digital &amp; Projects Hub</h1>
+                <p class="header-sub" data-i18n="appSub">ማህደር ጌታቸው • Offline + Online</p>
+            </div>
+        </div>
+        <div class="header-controls">
+            <button type="button" class="lang-toggle-btn" onclick="toggleLanguage()" id="langBtn">EN / አማ</button>
+            <div id="netBadge" class="net-badge net-offline">
+                <span class="dot"></span>
+                <span id="netText">Offline</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="view-container">
+
+        <!-- VIEW 1: BUSINESS CARD -->
+        <section id="view-card" class="view-section active">
+            <div class="panel">
+                <div class="owner-info">
+                    <h2>ማህደር ጌታቸው <span>| Mahedr Getachew</span></h2>
+                    <p data-i18n="roleLine">Batnet ERP • ሰንበት ት/ቤቶች • Abri Digital</p>
+                </div>
+
+                <div class="qr-tabs">
+                    <button type="button" id="btnVcard" onclick="switchQr('vcard')" class="btn-pill btn-gold" data-i18n="qrContact">Save Contact QR</button>
+                    <button type="button" id="btnWhatsapp" onclick="switchQr('whatsapp')" class="btn-pill btn-ghost" data-i18n="qrWa">WhatsApp QR</button>
+                </div>
+
+                <div class="qr-wrapper">
+                    <div class="qr-white-box"><div id="qrcode"></div></div>
+                    <p id="qrCaption" class="qr-note">ስልክዎን አቅርበው ስምና ስልክ ቁጥር በቀጥታ Save ያድርጉ</p>
+                </div>
+
+                <div class="contact-grid">
+                    <a href="tel:+251942555655" class="action-tile">
+                        <svg viewBox="0 0 24 24"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1C10.07 21 3 13.93 3 5a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.46.57 3.58a1 1 0 01-.25 1.01l-2.2 2.2z"/></svg>
+                        <span>0942 55 56 55</span>
+                    </a>
+                    <a href="tel:+251947956465" class="action-tile">
+                        <svg viewBox="0 0 24 24"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1C10.07 21 3 13.93 3 5a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.46.57 3.58a1 1 0 01-.25 1.01l-2.2 2.2z"/></svg>
+                        <span>0947 95 64 65</span>
+                    </a>
+                    <a href="https://wa.me/251942555655" target="_blank" rel="noopener noreferrer" class="action-tile">
+                        <svg viewBox="0 0 24 24"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2zm5.82 14.01c-.24.68-1.41 1.3-1.95 1.38-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.17-4.94-4.36-.14-.19-1.18-1.57-1.18-3 0-1.43.75-2.13 1.01-2.42.27-.29.58-.36.78-.36.19 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.82 2 .89 2.15.07.14.12.31.02.5-.1.19-.15.31-.29.48-.15.17-.31.38-.44.51-.15.15-.3.31-.13.61.17.29.75 1.24 1.61 2.01 1.11.99 2.04 1.3 2.33 1.44.29.15.46.12.63-.07.17-.19.73-.85.92-1.14.19-.29.39-.24.66-.14.27.1 1.7.8 1.99.95.29.14.48.22.55.34.07.12.07.7-.17 1.38z"/></svg>
+                        <span>WA: 0942555655</span>
+                    </a>
+                    <a href="https://t.me/mahedigitalwebsite" target="_blank" rel="noopener noreferrer" class="action-tile">
+                        <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z"/></svg>
+                        <span>@mahedigitalwebsite</span>
+                    </a>
+                </div>
+
+                <a href="mailto:getachwe241984@gmail.com" class="action-tile full-tile">
+                    <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+                    <span>getachwe241984@gmail.com</span>
+                </a>
+
+                <button type="button" onclick="downloadVCard()" class="primary-cta" data-i18n="saveVcfBtn">+ Save Contact (.vcf) — Offline</button>
+            </div>
+        </section>
+
+        <!-- VIEW 2: TODAY / TOMORROW PLANNER & NEW WORK INTAKE -->
+        <section id="view-work" class="view-section">
+            <div class="panel">
+                <div class="section-heading">
+                    <span data-i18n="workLogTitle">ዛሬ የተሰራ &amp; የነገ እቅድ</span>
+                    <button type="button" class="secondary-btn" onclick="exportBackup()" data-i18n="backupBtn">Backup JSON</button>
+                </div>
+
+                <div class="filter-bar">
+                    <button type="button" class="filter-chip active" onclick="setProjectFilter('ALL', this)" data-i18n="allFilter">ሁሉም</button>
+                    <button type="button" class="filter-chip" onclick="setProjectFilter('Batnet ERP', this)">Batnet ERP</button>
+                    <button type="button" class="filter-chip" onclick="setProjectFilter('ገነተ ጽጌ ሰ/ት/ቤት', this)">ገነተ ጽጌ ሰ/ት/ቤት</button>
+                    <button type="button" class="filter-chip" onclick="setProjectFilter('ደብረ ይድራስ ሰ/ት/ቤት', this)">ደብረ ይድራስ ሰ/ት/ቤት</button>
+                    <button type="button" class="filter-chip" onclick="setProjectFilter('Abri Digital', this)">Abri Digital</button>
+                </div>
+
+                <input type="text" id="searchQuery" class="input-field" style="margin-bottom:8px;" placeholder="የቆየ ወይም የተመዘገበ ሥራ በቃል ወይም በቀን ፈልግ..." oninput="renderWorkFeed()">
+
+                <div class="sub-tabs">
+                    <button type="button" id="subTabDaily" class="sub-tab-btn active" onclick="switchWorkSubTab('daily')" data-i18n="subDaily">ዛሬ / ነገ መዝገብ</button>
+                    <button type="button" id="subTabIntake" class="sub-tab-btn" onclick="switchWorkSubTab('intake')" data-i18n="subIntake">+ አዲስ የተቀበልኩት ስራ</button>
+                </div>
+
+                <div id="panel-daily" class="form-stack">
+                    <div class="form-row">
+                        <select id="dailyType" class="select-field">
+                            <option value="TODAY_DONE">ዛሬ የሰራሁት (Done Today)</option>
+                            <option value="TOMORROW_PLAN">ነገ ልሰራው የማቅደው (Plan Tomorrow)</option>
+                        </select>
+                        <select id="dailyProject" class="select-field">
+                            <option value="Batnet ERP">Batnet Garment ERP</option>
+                            <option value="ገነተ ጽጌ ሰ/ት/ቤት">መናገሻ ገነተ ጽጌ ሰ/ት/ቤት</option>
+                            <option value="ደብረ ይድራስ ሰ/ት/ቤት">ደብረ ይድራስ ፍሬሃይማኖት ሰ/ት/ቤት</option>
+                            <option value="Abri Digital">Abri Digital Ethio Webs</option>
+                        </select>
+                    </div>
+                    <input type="text" id="dailyText" class="input-field" placeholder="ዛሬ ምን ተሰራ ወይም ነገ ምን ይሰራል? (በሁሉም ስራዎች)...">
+                    <button type="button" onclick="addDailyEntry()" class="primary-cta" data-i18n="saveEntryBtn">+ መዝግብ (Save Offline)</button>
+                </div>
+
+                <div id="panel-intake" class="form-stack" style="display:none;">
+                    <div class="form-row">
+                        <select id="intakeProject" class="select-field">
+                            <option value="Batnet ERP">Batnet Garment ERP</option>
+                            <option value="ገነተ ጽጌ ሰ/ት/ቤት">መናገሻ ገነተ ጽጌ ሰ/ት/ቤት</option>
+                            <option value="ደብረ ይድራስ ሰ/ት/ቤት">ደብረ ይድራስ ፍሬሃይማኖት ሰ/ት/ቤት</option>
+                            <option value="Abri Digital">Abri Digital Ethio Webs</option>
+                        </select>
+                        <input type="text" id="intakeWorkType" class="input-field" placeholder="የስራው አይነት (Web / ERP / Design / Module)">
+                    </div>
+                    <div class="form-row">
+                        <input type="text" id="intakeDuration" class="input-field" placeholder="የሚወስደው ጊዜ (ለምሳሌ፡ 3 ቀን / 6 ሰዓት)">
+                        <input type="text" id="intakeClient" class="input-field" placeholder="ደንበኛ / ክፍል / ስልክ">
+                    </div>
+                    <textarea id="intakeDetails" class="textarea-field" placeholder="ሙሉ መረጃ፣ ማስረከቢያ ቀን ወይም ልዩ መስፈርቶች..."></textarea>
+                    <button type="button" onclick="addNewWorkOrder()" class="primary-cta" data-i18n="saveNewWorkBtn">+ አዲስ ስራ መዝግብ (Save Offline)</button>
+                </div>
+            </div>
+
+            <div id="workFeedContainer"></div>
+        </section>
+
+        <!-- VIEW 3: GARMENT UNIT CONVERTER (KG, METER, YARD) -->
+        <section id="view-calc" class="view-section">
+            <div class="panel">
+                <h3 class="section-heading"><span data-i18n="convTitle">KG ↔ Meter ↔ Yard Converter</span></h3>
+                <div class="calc-grid">
+                    <div>
+                        <label class="calc-label">GSM</label>
+                        <input type="number" id="fabricGsm" class="input-field" value="160" step="5" oninput="runFabricConversions()">
+                    </div>
+                    <div>
+                        <label class="calc-label">Width (cm)</label>
+                        <input type="number" id="fabricWidthCm" class="input-field" value="150" step="1" oninput="runFabricConversions()">
+                    </div>
+                    <div>
+                        <label class="calc-label">Value</label>
+                        <input type="number" id="inputVal" class="input-field" value="100" step="1" oninput="runFabricConversions()">
+                    </div>
+                    <div>
+                        <label class="calc-label">Unit</label>
+                        <select id="inputUnit" class="select-field" onchange="runFabricConversions()">
+                            <option value="kg">KG</option>
+                            <option value="meter">Meter (ሜትር)</option>
+                            <option value="yard">Yard (ያርድ)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="conv-box" id="unitConversionOutput"></div>
+            </div>
+
+            <div class="panel">
+                <h3 class="section-heading"><span data-i18n="estTitle">Order Fabric &amp; Cost Estimator</span></h3>
+                <div class="calc-grid">
+                    <div>
+                        <label class="calc-label">Per Piece (m)</label>
+                        <input type="number" id="perPieceMeter" class="input-field" value="1.45" step="0.05" oninput="runFabricConversions()">
+                    </div>
+                    <div>
+                        <label class="calc-label">Pieces</label>
+                        <input type="number" id="piecesCount" class="input-field" value="500" step="10" oninput="runFabricConversions()">
+                    </div>
+                    <div>
+                        <label class="calc-label">Wastage (%)</label>
+                        <input type="number" id="wastagePercent" class="input-field" value="5" step="1" oninput="runFabricConversions()">
+                    </div>
+                    <div>
+                        <label class="calc-label">Rate / Meter (ETB)</label>
+                        <input type="number" id="ratePerMeter" class="input-field" value="320" step="10" oninput="runFabricConversions()">
+                    </div>
+                </div>
+                <div class="calc-result">
+                    <span class="calc-label" data-i18n="totalNeeded">ጠቅላላ የሚያስፈልግ (ከብክነት በኋላ)</span>
+                    <div id="orderSummaryMain" class="big-num">761.25 m | 832.51 yd</div>
+                    <div id="orderSummarySub" style="font-size:11px; color:#F3E5AB; margin-top:3px;">Weight: 182.70 kg • Cost: 243,600.00 ETB</div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <nav class="bottom-nav">
+        <button type="button" class="nav-item active" onclick="switchView('card', this)">
+            <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm-7 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm6 11H7v-1c0-2 4-3.1 6-3.1s6 1.1 6 3.1v1z"/></svg>
+            <span data-i18n="navCard">Card</span>
+        </button>
+        <button type="button" class="nav-item" onclick="switchView('work', this)">
+            <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+            <span data-i18n="navWork">ዛሬ/ነገ</span>
+        </button>
+        <button type="button" class="nav-item" onclick="switchView('calc', this)">
+            <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-6 14h-2v-2h2v2zm0-4h-2v-2h2v2zm4 4h-2v-6h2v6zM9 17H7v-2h2v2zm0-4H7v-2h2v2zm8-4H7V7h10v2z"/></svg>
+            <span data-i18n="navCalc">KG/m/yd</span>
+        </button>
+    </nav>
+</div>
+
+<script>
+    const YARDS_PER_METER = 1.0936133;
+    const STORAGE_KEY = "abri_work_hub_v4";
+    let currentLang = "am";
+    let currentProjectFilter = "ALL";
+
+    const i18n = {
+        am: {
+            appTitle: "Abri Digital & Projects Hub",
+            appSub: "ማህደር ጌታቸው • Offline + Online",
+            roleLine: "Batnet ERP • ሰንበት ት/ቤቶች • Abri Digital",
+            qrContact: "Save Contact QR",
+            qrWa: "WhatsApp QR",
+            saveVcfBtn: "+ Save Contact (.vcf) — Offline",
+            workLogTitle: "ዛሬ የተሰራ & የነገ እቅድ",
+            backupBtn: "Backup JSON",
+            allFilter: "ሁሉም",
+            subDaily: "ዛሬ / ነገ መዝገብ",
+            subIntake: "+ አዲስ የተቀበልኩት ስራ",
+            saveEntryBtn: "+ መዝግብ (Save Offline)",
+            saveNewWorkBtn: "+ አዲስ ስራ መዝግብ (Save Offline)",
+            convTitle: "KG ↔ ሜትር ↔ ያርድ መቀየሪያ",
+            estTitle: "የጨርቅ ፍጆታ እና ዋጋ ግምት",
+            totalNeeded: "ጠቅላላ የሚያስፈልግ (ከብክነት በኋላ)",
+            navCard: "Card",
+            navWork: "ዛሬ/ነገ",
+            navCalc: "KG/m/yd"
+        },
+        en: {
+            appTitle: "Abri Digital & Projects Hub",
+            appSub: "Mahedr Getachew • Offline + Online",
+            roleLine: "Batnet ERP • Sunday Schools • Abri Digital",
+            qrContact: "Save Contact QR",
+            qrWa: "WhatsApp QR",
+            saveVcfBtn: "+ Save Contact (.vcf) — Offline",
+            workLogTitle: "Today Done & Tomorrow Plan",
+            backupBtn: "Backup JSON",
+            allFilter: "All",
+            subDaily: "Today / Tomorrow",
+            subIntake: "+ New Work Intake",
+            saveEntryBtn: "+ Save Entry (Offline)",
+            saveNewWorkBtn: "+ Save New Work (Offline)",
+            convTitle: "KG ↔ Meter ↔ Yard Converter",
+            estTitle: "Order Fabric & Cost Estimator",
+            totalNeeded: "Total Required (After Wastage)",
+            navCard: "Card",
+            navWork: "Today/Next",
+            navCalc: "KG/m/yd"
+        }
+    };
+
+    function formatStamp(ts) {
+        const d = new Date(ts || Date.now());
+        return d.toLocaleDateString("en-GB", { year: "numeric", month: "short", day: "numeric" }) +
+               " • " + d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function toggleLanguage() {
+        currentLang = currentLang === "am" ? "en" : "am";
+        document.getElementById("langBtn").textContent = currentLang === "am" ? "EN / አማ" : "አማ / EN";
+        document.querySelectorAll("[data-i18n]").forEach(el => {
+            const key = el.getAttribute("data-i18n");
+            if (i18n[currentLang][key]) {
+                el.textContent = i18n[currentLang][key];
+            }
+        });
+        renderWorkFeed();
+    }
+
+    function updateNetworkStatus() {
+        const badge = document.getElementById("netBadge");
+        const text = document.getElementById("netText");
+        if (navigator.onLine) {
+            badge.className = "net-badge net-online";
+            text.textContent = "Online";
+        } else {
+            badge.className = "net-badge net-offline";
+            text.textContent = "Offline";
+        }
+    }
+    window.addEventListener("online", updateNetworkStatus);
+    window.addEventListener("offline", updateNetworkStatus);
+
+    function switchView(viewName, btnEl) {
+        document.querySelectorAll(".view-section").forEach(el => el.classList.remove("active"));
+        document.querySelectorAll(".nav-item").forEach(el => el.classList.remove("active"));
+        document.getElementById("view-" + viewName).classList.add("active");
+        btnEl.classList.add("active");
+    }
+
+    const whatsappUrl = "https://wa.me/251942555655";
+    const vCardPayload = [
+        "BEGIN:VCARD",
+        "VERSION:3.0",
+        "N:Getachew;Mahedr;;;",
+        "FN:Mahedr Getachew - Abri Digital Ethio Webs",
+        "ORG:Abri Digital Ethio Webs",
+        "TITLE:Web Developer & ERP Builder",
+        "TEL;TYPE=CELL,VOICE:+251942555655",
+        "TEL;TYPE=CELL,VOICE:+251947956465",
+        "EMAIL;TYPE=INTERNET:getachwe241984@gmail.com",
+        "URL:https://t.me/mahedigitalwebsite",
+        "ADR;TYPE=WORK:;;Addis Ababa;;;Ethiopia",
+        "END:VCARD"
+    ].join("\n");
+
+    function renderQR(text) {
+        const container = document.getElementById("qrcode");
+        container.innerHTML = "";
+        if (typeof QRCode !== "undefined") {
+            new QRCode(container, {
+                text: text,
+                width: 140,
+                height: 140,
+                colorDark: "#240411",
+                colorLight: "#FFFFFF",
+                correctLevel: QRCode.CorrectLevel.M
+            });
+        } else {
+            container.innerHTML = "<div style='padding:14px; color:#240411; font-size:10.5px; font-weight:700;'>Use Save Contact (.vcf) offline</div>";
+        }
+    }
+
+    function switchQr(mode) {
+        const btnVcard = document.getElementById("btnVcard");
+        const btnWhatsapp = document.getElementById("btnWhatsapp");
+        const caption = document.getElementById("qrCaption");
+
+        if (mode === "vcard") {
+            renderQR(vCardPayload);
+            btnVcard.className = "btn-pill btn-gold";
+            btnWhatsapp.className = "btn-pill btn-ghost";
+            caption.textContent = "ስልክዎን አቅርበው ስምና ስልክ ቁጥር በቀጥታ Save ያድርጉ";
+        } else {
+            renderQR(whatsappUrl);
+            btnWhatsapp.className = "btn-pill btn-gold";
+            btnVcard.className = "btn-pill btn-ghost";
+            caption.textContent = "WhatsApp (0942555655) በቀጥታ ለመክፈት Scan ያድርጉ";
+        }
+    }
+
+    function downloadVCard() {
+        const blob = new Blob([vCardPayload], { type: "text/vcard;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "Mahedr_Getachew_Abri_Digital.vcf";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    }
+
+    const seedItems = [
+        { id: 1, createdAt: Date.now() - 86400000 * 5, kind: "TODAY_DONE", project: "Batnet ERP", title: "Fabric roll & unit conversion workflow setup", meta: "" },
+        { id: 2, createdAt: Date.now() - 86400000 * 2, kind: "TOMORROW_PLAN", project: "ገነተ ጽጌ ሰ/ት/ቤት", title: "Review Sunday school website & ERP modules", meta: "" },
+        { id: 3, createdAt: Date.now(), kind: "TOMORROW_PLAN", project: "ደብረ ይድራስ ሰ/ት/ቤት", title: "Organize Debre Yidras Sunday school website & ERP tasks", meta: "" }
+    ];
+
+    function loadItems() {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(seedItems));
+            return seedItems;
+        }
+        return JSON.parse(raw);
+    }
+
+    function persistItems(list) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+        renderWorkFeed();
+    }
+
+    function switchWorkSubTab(tab) {
+        document.getElementById("subTabDaily").classList.toggle("active", tab === "daily");
+        document.getElementById("subTabIntake").classList.toggle("active", tab === "intake");
+        document.getElementById("panel-daily").style.display = tab === "daily" ? "flex" : "none";
+        document.getElementById("panel-intake").style.display = tab === "intake" ? "flex" : "none";
+    }
+
+    function setProjectFilter(proj, btnEl) {
+        currentProjectFilter = proj;
+        document.querySelectorAll(".filter-chip").forEach(b => b.classList.remove("active"));
+        btnEl.classList.add("active");
+        renderWorkFeed();
+    }
+
+    function addDailyEntry() {
+        const kind = document.getElementById("dailyType").value;
+        const project = document.getElementById("dailyProject").value;
+        const text = document.getElementById("dailyText").value.trim();
+        if (!text) return;
+
+        const list = loadItems();
+        list.unshift({ id: Date.now(), createdAt: Date.now(), kind, project, title: text, meta: "" });
+        document.getElementById("dailyText").value = "";
+        persistItems(list);
+    }
+
+    function addNewWorkOrder() {
+        const project = document.getElementById("intakeProject").value;
+        const workType = document.getElementById("intakeWorkType").value.trim() || "General Work";
+        const duration = document.getElementById("intakeDuration").value.trim() || "TBD";
+        const client = document.getElementById("intakeClient").value.trim() || "-";
+        const details = document.getElementById("intakeDetails").value.trim();
+
+        if (!details && !workType) return;
+
+        const title = `${workType} (${duration})`;
+        const metaParts = [];
+        if (client !== "-") metaParts.push(`Client/Dept: ${client}`);
+        if (details) metaParts.push(details);
+
+        const list = loadItems();
+        list.unshift({
+            id: Date.now(),
+            createdAt: Date.now(),
+            kind: "NEW_WORK",
+            project,
+            title,
+            meta: metaParts.join(" • ")
+        });
+
+        document.getElementById("intakeWorkType").value = "";
+        document.getElementById("intakeDuration").value = "";
+        document.getElementById("intakeClient").value = "";
+        document.getElementById("intakeDetails").value = "";
+        persistItems(list);
+    }
+
+    function deleteEntry(id) {
+        const list = loadItems().filter(x => x.id !== id);
+        persistItems(list);
+    }
+
+    function exportBackup() {
+        const data = JSON.stringify(loadItems(), null, 2);
+        const blob = new Blob([data], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "abri-projects-backup.json";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    }
+
+    function getKindLabel(kind) {
+        if (kind === "TODAY_DONE") return currentLang === "am" ? "ዛሬ የተሰራ" : "Today Done";
+        if (kind === "TOMORROW_PLAN") return currentLang === "am" ? "የነገ እቅድ" : "Tomorrow Plan";
+        return currentLang === "am" ? "አዲስ የተቀበልኩት ስራ" : "New Work";
+    }
+
+    function renderWorkFeed() {
+        const q = (document.getElementById("searchQuery")?.value || "").trim().toLowerCase();
+        const all = loadItems();
+        const filtered = all.filter(x => {
+            const matchesProj = currentProjectFilter === "ALL" || x.project === currentProjectFilter;
+            const dateStr = formatStamp(x.createdAt).toLowerCase();
+            const matchesText = !q ||
+                (x.title || "").toLowerCase().includes(q) ||
+                (x.meta || "").toLowerCase().includes(q) ||
+                (x.project || "").toLowerCase().includes(q) ||
+                dateStr.includes(q);
+            return matchesProj && matchesText;
+        });
+
+        const container = document.getElementById("workFeedContainer");
+        container.innerHTML = "";
+
+        filtered.forEach(item => {
+            const card = document.createElement("div");
+            card.className = "entry-card";
+            card.innerHTML = `
+                <div class="entry-top">
+                    <span class="entry-tag">${item.project}</span>
+                    <span class="entry-badge">${getKindLabel(item.kind)}</span>
+                </div>
+                <div class="entry-date">${formatStamp(item.createdAt)}</div>
+                <div class="entry-title">${item.title}</div>
+                ${item.meta ? `<div class="entry-meta">${item.meta}</div>` : ""}
+                <div class="entry-actions">
+                    <button type="button" class="secondary-btn" onclick="deleteEntry(${item.id})">Delete</button>
+                </div>
+            `;
+            container.appendChild(card);
+        });
+    }
+
+    function runFabricConversions() {
+        const gsm = parseFloat(document.getElementById("fabricGsm").value) || 0;
+        const widthCm = parseFloat(document.getElementById("fabricWidthCm").value) || 0;
+        const val = parseFloat(document.getElementById("inputVal").value) || 0;
+        const unit = document.getElementById("inputUnit").value;
+
+        const widthM = widthCm / 100;
+        const kgPerMeter = widthM * (gsm / 1000);
+
+        let kg = 0, meters = 0, yards = 0;
+
+        if (unit === "meter") {
+            meters = val;
+            yards = meters * YARDS_PER_METER;
+            kg = meters * kgPerMeter;
+        } else if (unit === "yard") {
+            yards = val;
+            meters = yards / YARDS_PER_METER;
+            kg = meters * kgPerMeter;
+        } else if (unit === "kg") {
+            kg = val;
+            meters = kgPerMeter > 0 ? kg / kgPerMeter : 0;
+            yards = meters * YARDS_PER_METER;
+        }
+
+        const outBox = document.getElementById("unitConversionOutput");
+        if (unit === "kg" && kgPerMeter <= 0) {
+            outBox.innerHTML = "GSM and Width must be greater than 0 to convert KG to Meter/Yard.";
+        } else {
+            outBox.innerHTML = `
+                <div><strong>KG:</strong> ${kg.toFixed(2)} kg</div>
+                <div><strong>Meter:</strong> ${meters.toFixed(2)} m</div>
+                <div><strong>Yard:</strong> ${yards.toFixed(2)} yd</div>
+                <div style="font-size:10px; color:#d1d5db; margin-top:3px;">1m ≈ ${kgPerMeter > 0 ? kgPerMeter.toFixed(3) : "-"} kg (${gsm} GSM, ${widthCm}cm)</div>
+            `;
+        }
+
+        const perPiece = parseFloat(document.getElementById("perPieceMeter").value) || 0;
+        const pieces = parseFloat(document.getElementById("piecesCount").value) || 0;
+        const waste = parseFloat(document.getElementById("wastagePercent").value) || 0;
+        const rate = parseFloat(document.getElementById("ratePerMeter").value) || 0;
+
+        const totalM = perPiece * pieces * (1 + waste / 100);
+        const totalYd = totalM * YARDS_PER_METER;
+        const totalKg = totalM * kgPerMeter;
+        const totalCost = totalM * rate;
+
+        document.getElementById("orderSummaryMain").textContent = `${totalM.toFixed(2)} m | ${totalYd.toFixed(2)} yd`;
+        document.getElementById("orderSummarySub").textContent =
+            `Weight: ${totalKg.toFixed(2)} kg • Cost: ${totalCost.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ETB`;
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+        updateNetworkStatus();
+        switchQr("vcard");
+        renderWorkFeed();
+        runFabricConversions();
+        if ("serviceWorker" in navigator) {
+            navigator.serviceWorker.register("./sw.js").catch(() => {});
+        }
+    });
+</script>
+</body>
+</html>
